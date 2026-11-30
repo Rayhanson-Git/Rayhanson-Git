@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# GitHub profile README. Node scripts draw the SVG artwork; a daily workflow redraws the activity cards from
+# the GitHub API and commits them.
+# Reviews are limited to breaking bugs and serious, realistically exploitable security problems.
+
+language: en-US
+
+reviews:
+  profile: chill
+  poem: false
+  auto_review:
+    enabled: true
+
+  # Not reviewed: lockfiles, build output, generated and vendored code, images and other assets.
+  path_filters:
+    - "!package-lock.json"
+    - "!node_modules/**"
+    - "!assets/**"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.jpeg"
+    - "!**/*.gif"
+    - "!**/*.webp"
+    - "!**/*.avif"
+    - "!**/*.ico"
+    - "!**/*.icns"
+    - "!**/*.tiff"
+    - "!**/*.bmp"
+    - "!**/*.svg"
+    - "!**/*.mp3"
+    - "!**/*.wav"
+    - "!**/*.m4a"
+    - "!**/*.ogg"
+    - "!**/*.mp4"
+    - "!**/*.webm"
+    - "!**/*.mov"
+    - "!**/*.pdf"
+    - "!**/*.docx"
+    - "!**/*.pptx"
+    - "!**/*.woff"
+    - "!**/*.woff2"
+    - "!**/*.ttf"
+    - "!**/*.otf"
+
+  path_instructions:
+    - path: "**/*"
+      instructions: |-
+        Comment ONLY on:
+        (1) Bugs that break or will break the system: build failures, crashes, panics, data corruption,
+        deadlocks, wrong results, swallowed errors that hide failures.
+        (2) Serious, realistically exploitable security vulnerabilities that could harm users or the owner:
+        SQL/command/code injection, XSS, broken authentication or access control, exposed or hardcoded secrets,
+        path traversal, SSRF, unsafe deserialization, remote code execution, or anything that lets an attacker
+        steal, change or delete data or take over the system.
+        Stay SILENT on: style, naming, formatting, docs, refactors, performance nitpicks, 'consider'
+        suggestions, generic best practices, theoretical issues with no realistic attack path, and features that
+        collect, record or store data (audio, voice, camera, images, files, memories, logs) when that is what
+        the feature is for. If a finding would not break the system and could not realistically be exploited to
+        hurt someone, do not post it.
+
+    - path: "scripts/stats.mjs"
+      instructions: |-
+        Runs in GitHub Actions with the workflow token, calls the GitHub GraphQL API and draws the result into
+        SVG cards. Flag:
+        - The token logged, written into a file or drawn into an SVG.
+        - API text (repository or language names) placed into SVG markup or attributes without escaping.
+        - A failed or empty fetch that overwrites the existing good cards.
+        - Wrong date, streak or percentage arithmetic (time zones, empty calendars, division by zero).
+
+    - path: "scripts/{build,hero,lib}.mjs"
+      instructions: |-
+        Generates the README artwork. The SVGs are shown through <img> tags on GitHub. Flag:
+        - Anything that makes the build throw.
+        - Non-deterministic output (Date, Math.random): the daily workflow would then commit every day.
+        - SVG that references external resources, scripts or foreignObject (GitHub will not render it).
+        - Text placed into title, desc or attributes without escaping.
+
+    - path: "scripts/motifs/**"
+      instructions: |-
+        One illustration module per card, each exporting { css, draw() }. Flag a module that throws, output that
+        is not deterministic, ids or CSS class names that collide with another card, and markup GitHub will not
+        render (script, foreignObject, external references).
+
+    - path: ".github/workflows/**"
+      instructions: |-
+        GitHub Actions workflows. Flag:
+        - Script injection: ${{ github.event.* }} or other untrusted values interpolated straight into a run:
+          step.
+        - pull_request_target (or workflow_run) that checks out and runs code from a fork with secrets or a
+          write token.
+        - Secrets or tokens echoed to logs or written into committed files.
+        - Permissions wider than the job needs when the job handles untrusted input.
+        - A workflow that can trigger itself in a loop.
+        - A change that makes the build, test or release job stop running or always pass.
+        This workflow has contents: write and commits to the default branch. Also flag anything that would let
+        it commit files other than the generated artwork.
+
+    - path: "README.md"
+      instructions: |-
+        The public profile page, written as HTML that GitHub sanitises. Flag only image paths that do not exist
+        in the repository, broken links, and markup GitHub strips so that the page would render wrongly.
+
+    - path: "**/*.{js,mjs,cjs}"
+      instructions: |-
+        JavaScript and TypeScript. Flag:
+        - Promises whose rejection is never handled where that crashes the page or silently drops work.
+        - XSS: innerHTML, insertAdjacentHTML, document.write or dangerouslySetInnerHTML given anything that is
+          not a fixed string.
+        - Injection of untrusted text into URLs, CSS selectors, shell commands or file paths.
+        - eval, new Function, or setTimeout/setInterval called with a string.
