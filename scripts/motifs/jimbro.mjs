@@ -4,27 +4,8 @@
 // backwards from the next commitment: workout | get ready | commute | buffer, with "Stop" and "Leave by".
 import { C, F, text as outlined, r2 } from '../lib.mjs';
 
-// The kit outlines text with absolute coordinates at two decimals. Rewriting the same outline as
-// relative moves at one decimal (0.07 px on GitHub) roughly halves its size.
-function slim(d) {
-  const f = (n) => { const v = Math.round(n * 10) / 10; return (v === 0 ? '0' : String(v)).replace(/^(-?)0\./, '$1.'); };
-  const q = (n) => Math.round(n * 10) / 10;
-  let out = '', px = 0, py = 0, sx = 0, sy = 0;
-  const join = (c, nums) => c + nums.map(f).reduce((a, n) => a + (a && !n.startsWith('-') ? ' ' : '') + n, '');
-  for (const [, c, rest] of d.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) {
-    if (c === 'Z') { out += 'z'; px = sx; py = sy; continue; }
-    const a = rest.trim().split(/[\s,]+/).map(Number).map(q);
-    const x = a[a.length - 2], y = a[a.length - 1];
-    if (c === 'M') { out += join('M', [x, y]); sx = x; sy = y; }
-    else if (c === 'L') {
-      if (x === px && y === py) continue;
-      out += y === py ? join('h', [x - px]) : x === px ? join('v', [y - py]) : join('l', [x - px, y - py]);
-    } else out += join(c.toLowerCase(), a.map((v, i) => v - (i % 2 ? py : px)));
-    px = x; py = y;
-  }
-  return out;
-}
-const text = (str, o) => outlined(str, o).replace(/ d="([^"]*)"/, (m, d) => ` d="${slim(d)}"`);
+// text() from the kit already writes compact outlines
+const text = outlined;
 
 const LOOP = 12;
 // time window: 50 min of training left, then 30 get ready, 40 commute, 10 buffer

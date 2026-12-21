@@ -35,13 +35,16 @@ export const C = {
 
 const fontFile = (pkg, file) => require.resolve(`@fontsource/${pkg}/files/${file}`);
 const load = (p) => opentype.parse(fs.readFileSync(p).buffer.slice(0));
+
 export const F = {
   display: load(fontFile('space-grotesk', 'space-grotesk-latin-600-normal.woff')),
   displayMedium: load(fontFile('space-grotesk', 'space-grotesk-latin-500-normal.woff')),
   body: load(fontFile('inter', 'inter-latin-400-normal.woff')),
   bodyMedium: load(fontFile('inter', 'inter-latin-500-normal.woff')),
+  bodySemi: load(fontFile('inter', 'inter-latin-600-normal.woff')),
   mono: load(fontFile('jetbrains-mono', 'jetbrains-mono-latin-500-normal.woff')),
 };
+F.displayBold = F.display; // big numbers inside the illustrations
 
 export const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -53,7 +56,7 @@ export function measure(str, font, size, tracking = 0) {
 export function text(str, { font = F.body, size = 16, x = 0, y = 0, fill = C.ink, anchor = 'start', tracking = 0, opacity, extra = '' } = {}) {
   const w = measure(str, font, size, tracking);
   const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
-  const d = font.getPath(str, x0, y, size, { letterSpacing: tracking, kerning: true }).toPathData(2);
+  const d = slim(font.getPath(str, x0, y, size, { letterSpacing: tracking, kerning: true }).toPathData(2));
   const op = opacity != null ? ` opacity="${opacity}"` : '';
   return `<path d="${d}" fill="${fill}"${op}${extra}/>`;
 }
@@ -151,3 +154,25 @@ export function icon(name, { x, y, size = 20, fill = C.ink }) {
   return `<g><rect x="${r2(x + 0.5)}" y="${r2(y + 0.5)}" width="${size - 1}" height="${size - 1}" rx="${r2(size * 0.22)}" stroke="${fill}" stroke-width="1.4"/>` +
     text(t, { font: F.display, size: size * (t.length > 2 ? 0.42 : 0.52), x: x + size / 2, y: y + size * 0.68, fill, anchor: 'middle' }) + `</g>`;
 }
+
+// Outlines rewritten as relative moves at one decimal (0.07 px on GitHub): about half the bytes.
+export function slim(d) {
+  const f = (n) => { const v = Math.round(n * 10) / 10; return (v === 0 ? '0' : String(v)).replace(/^(-?)0\./, '$1.'); };
+  const q = (n) => Math.round(n * 10) / 10;
+  let out = '', px = 0, py = 0, sx = 0, sy = 0;
+  const join = (c, nums) => c + nums.map(f).reduce((a, n) => a + (a && !n.startsWith('-') ? ' ' : '') + n, '');
+  for (const [, c, rest] of d.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) {
+    if (c === 'Z') { out += 'z'; px = sx; py = sy; continue; }
+    const a = rest.trim().split(/[\s,]+/).map(Number).map(q);
+    const x = a[a.length - 2], y = a[a.length - 1];
+    if (c === 'M') { out += join('M', [x, y]); sx = x; sy = y; }
+    else if (c === 'L') {
+      if (x === px && y === py) continue;
+      out += y === py ? join('h', [x - px]) : x === px ? join('v', [y - py]) : join('l', [x - px, y - py]);
+    } else out += join(c.toLowerCase(), a.map((v, i) => v - (i % 2 ? py : px)));
+    px = x; py = y;
+  }
+  return out;
+}
+// kept for the illustrations that import it: text() is slim already
+export const stext = text;
