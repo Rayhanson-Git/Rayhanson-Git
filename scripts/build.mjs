@@ -166,18 +166,41 @@ async function mini(slug, p) {
 }
 
 // ============================== TOOLKIT ==============================
-function toolkit(W = 1048, file = 'toolkit.svg') {
-  const rows = [
-    ['AI systems', [['siModelcontextprotocol', 'MCP servers'], ['graph', 'Hybrid search · RAG'], ['lm:KG', 'Knowledge graphs'], ['lm:Em', 'Embeddings'], ['lm:Ev', 'Eval sets'], ['siObsidian', 'Obsidian']]],
-    ['Languages', [['siRust', 'Rust'], ['siSwift', 'Swift'], ['siTypescript', 'TypeScript'], ['siPython', 'Python'], ['siCplusplus', 'C++'], ['siJavascript', 'JavaScript'], ['lm:C#', 'C#'], ['siLua', 'Lua']]],
-    ['Built with', [['siApple', 'SwiftUI · AppKit'], ['siReact', 'React'], ['siNextdotjs', 'Next.js'], ['siTailwindcss', 'Tailwind'], ['siThreedotjs', 'Three.js'], ['siP5dotjs', 'p5.js'], ['lm:T', 'Tone.js'], ['siMediapipe', 'MediaPipe'], ['siOpengl', 'GLSL shaders'], ['siExpo', 'Expo · React Native'], ['siSupabase', 'Supabase'], ['siPostgresql', 'PostgreSQL'], ['siSqlite', 'SQLite']]],
-    ['Design & media', [['lm:Ps', 'Photoshop'], ['lm:Ai', 'Illustrator'], ['lm:Ae', 'After Effects'], ['lm:Lr', 'Lightroom'], ['lm:Au', 'Audition'], ['siDavinciresolve', 'DaVinci Resolve'], ['siObsstudio', 'OBS Studio']]],
-    ['Ship & tinker', [['siVercel', 'Vercel'], ['siCloudflare', 'Cloudflare'], ['siGithubactions', 'GitHub Actions'], ['siVite', 'Vite'], ['siVitest', 'Vitest'], ['siRaspberrypi', 'Raspberry Pi'], ['siHomeassistant', 'Home Assistant'], ['siUnity', 'Unity'], ['siUnrealengine', 'Unreal Engine']]],
-  ];
+const TOOL_ROWS = [
+  ['AI systems', [['siModelcontextprotocol', 'MCP servers'], ['graph', 'Hybrid search · RAG'], ['lm:KG', 'Knowledge graphs'], ['lm:Em', 'Embeddings'], ['lm:Ev', 'Eval sets'], ['siObsidian', 'Obsidian']]],
+  ['Languages', [['siRust', 'Rust'], ['siSwift', 'Swift'], ['siTypescript', 'TypeScript'], ['siPython', 'Python'], ['siCplusplus', 'C++'], ['siJavascript', 'JavaScript'], ['lm:C#', 'C#'], ['siLua', 'Lua']]],
+  ['Built with', [['siApple', 'SwiftUI · AppKit'], ['siReact', 'React'], ['siNextdotjs', 'Next.js'], ['siTailwindcss', 'Tailwind'], ['siThreedotjs', 'Three.js'], ['siP5dotjs', 'p5.js'], ['lm:T', 'Tone.js'], ['siMediapipe', 'MediaPipe'], ['siOpengl', 'GLSL shaders'], ['siExpo', 'Expo · React Native'], ['siSupabase', 'Supabase'], ['siPostgresql', 'PostgreSQL'], ['siSqlite', 'SQLite']]],
+  ['Design & media', [['lm:Ps', 'Photoshop'], ['lm:Ai', 'Illustrator'], ['lm:Ae', 'After Effects'], ['lm:Lr', 'Lightroom'], ['lm:Au', 'Audition'], ['siDavinciresolve', 'DaVinci Resolve'], ['siObsstudio', 'OBS Studio']]],
+  ['Ship & tinker', [['siVercel', 'Vercel'], ['siCloudflare', 'Cloudflare'], ['siGithubactions', 'GitHub Actions'], ['siVite', 'Vite'], ['siVitest', 'Vitest'], ['siRaspberrypi', 'Raspberry Pi'], ['siHomeassistant', 'Home Assistant'], ['siUnity', 'Unity'], ['siUnrealengine', 'Unreal Engine']]],
+];
+// Where each chip in the README links. Concepts link to the case study where they are put to work.
+const ENIGMA_CASE = 'https://rayhanson.tech/projects/enigma/';
+export const TOOL_LINKS = {
+  'MCP servers': 'https://modelcontextprotocol.io', 'Hybrid search · RAG': ENIGMA_CASE, 'Knowledge graphs': ENIGMA_CASE,
+  'Embeddings': ENIGMA_CASE, 'Eval sets': ENIGMA_CASE, 'Obsidian': 'https://obsidian.md',
+  'Rust': 'https://www.rust-lang.org', 'Swift': 'https://www.swift.org', 'TypeScript': 'https://www.typescriptlang.org',
+  'Python': 'https://www.python.org', 'C++': 'https://isocpp.org', 'JavaScript': 'https://developer.mozilla.org/en-US/docs/Web/JavaScript',
+  'C#': 'https://learn.microsoft.com/en-us/dotnet/csharp/', 'Lua': 'https://www.lua.org',
+  'SwiftUI · AppKit': 'https://developer.apple.com/xcode/swiftui/', 'React': 'https://react.dev', 'Next.js': 'https://nextjs.org',
+  'Tailwind': 'https://tailwindcss.com', 'Three.js': 'https://threejs.org', 'p5.js': 'https://p5js.org', 'Tone.js': 'https://tonejs.github.io',
+  'MediaPipe': 'https://ai.google.dev/edge/mediapipe/solutions/guide', 'GLSL shaders': 'https://wikis.khronos.org/opengl/OpenGL_Shading_Language',
+  'Expo · React Native': 'https://expo.dev', 'Supabase': 'https://supabase.com', 'PostgreSQL': 'https://www.postgresql.org', 'SQLite': 'https://sqlite.org',
+  'Photoshop': 'https://www.adobe.com/products/photoshop.html', 'Illustrator': 'https://www.adobe.com/products/illustrator.html',
+  'After Effects': 'https://www.adobe.com/products/aftereffects.html', 'Lightroom': 'https://www.adobe.com/products/photoshop-lightroom.html',
+  'Audition': 'https://www.adobe.com/products/audition.html', 'DaVinci Resolve': 'https://www.blackmagicdesign.com/products/davinciresolve',
+  'OBS Studio': 'https://obsproject.com', 'Vercel': 'https://vercel.com', 'Cloudflare': 'https://www.cloudflare.com',
+  'GitHub Actions': 'https://github.com/features/actions', 'Vite': 'https://vite.dev', 'Vitest': 'https://vitest.dev',
+  'Raspberry Pi': 'https://www.raspberrypi.com', 'Home Assistant': 'https://www.home-assistant.io', 'Unity': 'https://unity.com',
+  'Unreal Engine': 'https://www.unrealengine.com',
+};
+
+// Lays the toolkit card out once: every drawn part with its bounding box, and the chip rows.
+function toolkitLayout(W) {
   const X0 = 28, maxX = W - 28, CH = 40, GAP = 8;
-  let y = 30, s = '';
-  for (const [label, items] of rows) {
-    s += text(label.toUpperCase(), { font: F.mono, size: 13, x: 30, y: y + 14, fill: C.ice, tracking: 0.12 });
+  let y = 30;
+  const parts = [], rows = [];
+  for (const [label, items] of TOOL_ROWS) {
+    parts.push({ svg: text(label.toUpperCase(), { font: F.mono, size: 13, x: 30, y: y + 14, fill: C.ice, tracking: 0.12 }), box: [30, y, W, y + 16] });
     y += 28;
     // one line if it fits, otherwise two balanced lines (no lonely orphan chip)
     const widths = items.map(([, name]) => 12 + 18 + 9 + measure(name, F.bodyMedium, 15) + 14);
@@ -191,23 +214,82 @@ function toolkit(W = 1048, file = 'toolkit.svg') {
       const run = (from, to) => widths.slice(from, to).reduce((sum, w) => sum + w + GAP, -GAP);
       if (X0 + Math.max(run(0, best), run(best)) > maxX) breakAt = -1;
     }
-    let x = X0;
+    let x = X0, row = { y, chips: [] };
+    rows.push(row);
     for (const [idx, [ic, name]] of items.entries()) {
       const w = widths[idx];
-      if (idx === breakAt || (breakAt === -1 && x > X0 && x + w > maxX)) { x = X0; y += CH + GAP; }
-      s += `<rect x="${r2(x) + .5}" y="${y + .5}" width="${r2(w)}" height="${CH}" rx="12" fill="${C.paper2}" stroke="${C.rule}"/>` +
-        icon(ic, { x: x + 12, y: y + 11, size: 18, fill: C.ink }) +
-        text(name, { font: F.bodyMedium, size: 15, x: x + 39, y: y + 25.5, fill: C.ink });
+      if (idx === breakAt || (breakAt === -1 && x > X0 && x + w > maxX)) { x = X0; y += CH + GAP; row = { y, chips: [] }; rows.push(row); }
+      parts.push({
+        svg: `<rect x="${r2(x) + .5}" y="${y + .5}" width="${r2(w)}" height="${CH}" rx="12" fill="${C.paper2}" stroke="${C.rule}"/>` +
+          icon(ic, { x: x + 12, y: y + 11, size: 18, fill: C.ink }) +
+          text(name, { font: F.bodyMedium, size: 15, x: x + 39, y: y + 25.5, fill: C.ink }),
+        box: [x, y, x + w + 1, y + CH + 1],
+      });
+      row.chips.push({ x0: x, x1: x + w + 1, name });
       x += w + GAP;
     }
     y += CH + 30;
-    s += `<path d="M28 ${y - 15}H${W - 28}" stroke="${C.rule}" stroke-dasharray="2 6"/>`;
+    parts.push({ svg: `<path d="M28 ${y - 15}H${W - 28}" stroke="${C.rule}" stroke-dasharray="2 6"/>`, box: [28, y - 16, W - 28, y - 14] });
   }
-  const H = y - 4;
-  write(file, svg(W, H, cardFrame(W, H) + s, {
+  return { W, H: y - 4, CH, parts, rows };
+}
+
+function toolkit(W = 1048, file = 'toolkit.svg') {
+  const { H, parts } = toolkitLayout(W);
+  write(file, svg(W, H, cardFrame(W, H) + parts.map((p) => p.svg).join(''), {
     title: 'Toolkit',
-    desc: rows.map(([l, it]) => `${l}: ${it.map((i) => i[1]).join(', ')}`).join('. '),
+    desc: TOOL_ROWS.map(([l, it]) => `${l}: ${it.map((i) => i[1]).join(', ')}`).join('. '),
   }));
+}
+
+// The same card cut into slices that tile back into it, so each chip can carry its own link in the
+// README (GitHub cannot link parts of one image). Bands run the full width; a chip row is cut half
+// way across each gap, so a click anywhere near a chip lands on it. Each slice draws only the parts
+// that reach into it, inside a crop of the card. Returns the bands for the README.
+function toolkitSlices(W, key) {
+  const { H, CH, parts, rows } = toolkitLayout(W);
+  const frame = cardFrame(W, H);
+  const bands = [];
+  let n = 0;
+  const slice = (x0, y0, x1, y1, name) => {
+    const file = `toolkit/${key}-${String(n++).padStart(2, '0')}.svg`;
+    const w = r2(x1 - x0), h = r2(y1 - y0);
+    const inside = parts.filter((p) => p.box[0] < x1 && p.box[2] > x0 && p.box[1] < y1 && p.box[3] > y0).map((p) => p.svg).join('');
+    write(file, svg(w, h, frame + inside, { title: name || 'Toolkit', desc: name || '' }).replace(`viewBox="0 0 ${w} ${h}"`, `viewBox="${r2(x0)} ${r2(y0)} ${w} ${h}"`));
+    return { file, w, name };
+  };
+  let top = 0;
+  rows.forEach((row, i) => {
+    const y0 = row.y - 4, y1 = i === rows.length - 1 ? H : row.y + CH + 4; // the last row takes the card's foot
+    if (y0 - top >= 1) bands.push([slice(0, top, W, y0, null)]);
+    const cuts = [0, ...row.chips.slice(1).map((c, k) => r2((row.chips[k].x1 + c.x0) / 2)), W];
+    bands.push(row.chips.map((c, k) => slice(cuts[k], y0, cuts[k + 1], y1, c.name)));
+    top = y1;
+  });
+  return { W, bands };
+}
+
+// Writes the sliced toolkit into README.md between its toolkit markers: one paragraph, no
+// whitespace, so the slices tile. Every band's widths add up to 100% (rounded down, never over, so
+// nothing wraps). Desktop slices collapse to nothing at 600px and below (spacer.svg at width 0),
+// and the phone slices do the same above it; a collapsed slice has no width or height.
+function toolkitReadme(desk, phone) {
+  const pct = (w, W) => `${Math.floor((w / W) * 1e6) / 1e4}%`;
+  const item = (s, W, hideWhen) => {
+    const img = `<picture><source media="${hideWhen}" srcset="assets/spacer.svg" width="0" /><img src="assets/${s.file}" width="${pct(s.w, W)}" align="top" alt="${s.name || ''}" /></picture>`;
+    return s.name ? `<a href="${TOOL_LINKS[s.name]}">${img}</a>` : `<a>${img}</a>`;
+  };
+  const missing = [...desk.bands, ...phone.bands].flat().filter((s) => s.name && !TOOL_LINKS[s.name]);
+  if (missing.length) throw new Error(`No link for ${missing.map((s) => s.name).join(', ')}`);
+  const html = desk.bands.flat().map((s) => item(s, desk.W, '(max-width: 600px)')).join('') +
+    phone.bands.flat().map((s) => item(s, phone.W, '(min-width: 601px)')).join('');
+  const file = `${ROOT}/README.md`;
+  const md = fs.readFileSync(file, 'utf8');
+  const start = '<!-- toolkit:start (generated by scripts/build.mjs) -->', end = '<!-- toolkit:end -->';
+  const a = md.indexOf(start), b = md.indexOf(end);
+  if (a < 0 || b < a) throw new Error('README.md is missing the toolkit markers');
+  const next = `${md.slice(0, a)}${start}\n<p>${html}</p>\n${md.slice(b)}`;
+  if (next !== md) fs.writeFileSync(file, next);
 }
 
 // ============================== QUOTE / FOOTER ==============================
@@ -329,6 +411,10 @@ for (const [slug, p] of minis) if (all || ONLY === slug) await mini(slug, p);
 if (all) {
   toolkit();
   toolkit(560, 'toolkit-narrow.svg');
+  if (!process.env.PREVIEW_DIR) {
+    fs.rmSync(`${ROOT}/assets/toolkit`, { recursive: true, force: true }); // no stale slices
+    toolkitReadme(toolkitSlices(1048, 'd'), toolkitSlices(560, 'n'));
+  }
   principle();
   principle(640, 'principle-narrow.svg');
   footer();
